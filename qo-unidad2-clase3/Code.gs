@@ -8,7 +8,7 @@
  */
 const QO_ID='1jU-eKdBcRkboBzaMkICY80xr0mgxGewIpEvC6XclS_o';
 const ACTIVITY='qo-unidad2-clase3';
-const ACTIVITY_NAME='Alquenos y alquinos — repaso de alcanos y cicloalcanos';
+const ACTIVITY_NAME='Detectives de hidrocarburos';
 const CLASS_NAME='Química orgánica · Unidad 2 · Clase 3';
 const VER='qo-u2c3-v1';
 // [tema, enunciado, [A, B, C, D], índice correcto 0-3, explicación]
@@ -52,6 +52,7 @@ function doPost(e){
     const n=d.getLastRow();
     if(n>1) {
       const cells=d.getRange(2,1,n-1,1).createTextFinder(p.id).matchEntireCell(true).findAll();
+      if(cells.some(c=>d.getRange(c.getRow(),3).getValue()!==ACTIVITY))throw Error('Identificador en uso');
       cells.sort((a,b)=>b.getRow()-a.getRow()).forEach(c=>d.deleteRow(c.getRow()));
     }
     const now=new Date().toISOString();
