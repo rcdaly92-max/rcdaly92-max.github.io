@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detectives del benceno · UTE · Unidad 2 Clase 4</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#18354c;background:#edf5f8;--green:#087655}
+*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:auto;padding:18px}
+header{background:linear-gradient(110deg,#093870,#166d84);border-radius:18px;color:white;padding:27px}
+header .mark{display:inline-block;border:2px solid #b1f2d8;border-radius:50%;padding:10px;font-weight:900;margin-bottom:11px}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);margin:0 0 10px}header p{color:#e5f4f9}
+.tag{display:inline-block;border:1px solid #95d5cc;border-radius:18px;font-size:.84rem;padding:5px 11px;margin:5px 5px 0 0}
+section{background:white;border:1px solid #d2e0e7;border-radius:16px;padding:clamp(18px,4vw,28px);margin-top:16px}
+h2{margin:4px 0 18px;font-size:1.45rem}p{line-height:1.6}
+label.field{font-weight:700;display:block;margin:13px 0 6px}
+input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid #9ab2be;border-radius:9px}
+button{background:var(--green);font:inherit;color:white;border:0;border-radius:10px;padding:12px 19px;font-weight:750;margin:14px 8px 0 0;cursor:pointer}
+button.alt{background:#e7eff3;color:#1d415a}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #ca853e;outline-offset:3px}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid #adc3d0;border-radius:10px;margin:11px 0;cursor:pointer}
+.choice input{accent-color:var(--green);margin-top:4px}.choice:has(input:checked){border-color:var(--green);background:#e4f6ee}
+.eyebrow{text-transform:uppercase;font-weight:850;letter-spacing:1px;font-size:.8rem;color:var(--green)}
+.notice{background:#eef6fa;border-left:4px solid #2381a1;border-radius:8px;padding:14px}.warning{background:#fff5df;border-left-color:#c28b33}
+progress{width:100%;height:15px;accent-color:var(--green)}
+fieldset{border:0;padding:0;margin:0}legend{font-size:1.15rem;font-weight:700;padding:14px 0}
+.score{font-size:3rem;font-weight:900;color:var(--green)}
+ol{padding-left:23px}ol li{padding:8px 0}small,footer{color:#536b79}
+footer{text-align:center;font-size:.83rem;padding:25px}[hidden]{display:none!important}
+</style><script src="./config.js"></script></head><body><main>
+<header><span class="mark">UTE</span><h1>Detectives del benceno</h1>
+<p>Química Orgánica · Unidad 2 · Clase 4 · Medicina Veterinaria</p>
+<div><span class="tag">10 preguntas</span><span class="tag">8 de aromáticos</span><span class="tag">2 de repaso</span><span class="tag">Nota sobre 10</span></div></header>
+<section id="intro"><span class="eyebrow">Actividad individual</span><h2>Identificación</h2>
+<p>Resuelve diez retos sencillos sobre el benceno y sus derivados. Al finalizar, revisa tus elecciones y envía la nota.</p>
+<p class="notice warning" id="mode"></p>
+<form id="who"><label class="field" for="name">Nombre y apellidos</label><input id="name" type="text" maxlength="120" required>
+<label class="field" for="code">Código del estudiante</label><input id="code" type="text" maxlength="80" required>
+<label class="field" for="group">Curso o paralelo</label><input id="group" type="text" maxlength="80" required>
+<button type="submit">Comenzar actividad</button></form></section>
+<section id="questionScreen" hidden><span class="eyebrow" id="topic"></span><h2 id="count"></h2><progress id="bar" max="10" value="1"></progress>
+<form id="questionForm"><fieldset><legend id="question"></legend><div id="choices"></div></fieldset>
+<button type="button" id="back" class="alt">Anterior</button><button type="submit" id="next">Continuar</button></form></section>
+<section id="reviewScreen" hidden><span class="eyebrow">Revisión final</span><h2>Comprueba tus respuestas</h2><ol id="review"></ol>
+<p id="sendStatus" class="notice" aria-live="polite"></p><button type="button" class="alt" id="edit">Modificar respuestas</button><button type="button" id="send">Enviar resultados</button></section>
+<section id="doneScreen" hidden><span class="eyebrow">Resultado</span><h2>Tu calificación</h2><div id="score" class="score"></div>
+<p class="notice" id="receipt"></p><details><summary>Consultar las respuestas correctas y explicaciones</summary><ol id="answers"></ol></details>
+<button type="button" id="again" class="alt">Nueva participación</button></section>
+<footer>Universidad UTE · MSc. Daliannis Rodríguez Céspedes</footer></main>
+<script>
+'use strict';
+const BANK=[["Repaso · cicloalcanos","¿Cómo se llama un anillo saturado de cinco carbonos?",["Ciclobutano","Ciclopentano","Ciclohexano","Cicloheptano"],1,"Un cicloalcano de cinco carbonos recibe el nombre de ciclopentano."],["Repaso · alquenos","¿Qué nombre corresponde a CH₃–CH=CH₂?",["Propano","Propino","Propeno","Buteno"],2,"La cadena tiene tres carbonos y un enlace doble: propeno."],["Benceno · fórmula","¿Cuál es la fórmula molecular del benceno?",["C₆H₁₂","C₆H₁₄","C₆H₁₀","C₆H₆"],3,"El benceno posee seis carbonos y seis hidrógenos: C₆H₆."],["Aromaticidad","¿Qué afirmación describe mejor las dos estructuras de Kekulé del benceno?",["Son dos formas de representar el mismo compuesto","Son dos sustancias químicas con distinta fórmula","Son dos isómeros cis-trans del anillo","Son dos alcanos cíclicos independientes"],0,"Las representaciones de Kekulé no son dos moléculas distintas; describen el mismo benceno."],["Nomenclatura · tolueno","¿Cómo se llama el benceno con un grupo –CH₃?",["Etilbenceno","Metilbenceno","Propilbenceno","Clorobenceno"],1,"La unión de un grupo metilo al anillo produce metilbenceno, también llamado tolueno."],["Nomenclatura · etilo","¿Cómo se llama el benceno con un grupo –CH₂–CH₃?",["Etilbenceno","Metilbenceno","Vinilbenceno","Bromobenceno"],0,"El sustituyente –CH₂–CH₃ es etilo; el compuesto es etilbenceno."],["Disustitución · orto","En un benceno disustituido, ¿qué posiciones corresponden a orto (o-)?",["1,3","1,4","1,5","1,2"],3,"En orto los sustituyentes ocupan carbonos vecinos: 1,2."],["Disustitución · meta","En un benceno disustituido, ¿qué posiciones corresponden a meta (m-)?",["1,2","1,3","1,4","1,6"],1,"En meta los sustituyentes están en las posiciones 1,3."],["Disustitución · para","En un benceno disustituido, ¿qué posiciones corresponden a para (p-)?",["1,2","1,3","1,4","1,5"],2,"En para los sustituyentes están en las posiciones opuestas 1,4."],["Reactividad del benceno","¿Qué tipo de reacción caracteriza la halogenación del benceno en condiciones apropiadas?",["Adición al triple enlace","Rotura total del anillo","Hidrogenación espontánea","Sustitución en el anillo"],3,"El benceno suele reaccionar por sustitución electrofílica aromática, que conserva el sistema aromático."]];
+const ACTIVITY='qo-unidad2-clase4';
+const ENDPOINT=String(window.QO_UNIDAD2_CLASE4_ENDPOINT||'').trim();
+const byId=id=>document.getElementById(id);
+const STORAGE='qo-u2c4-intento';
+let state={step:0,answers:Array(BANK.length).fill(null),student:null,id:null,confirmed:false};
+try{const saved=JSON.parse(sessionStorage.getItem(STORAGE));if(saved&&saved.student&&Array.isArray(saved.answers)&&saved.answers.length===BANK.length)state=saved;}catch(e){}
+function save(){try{sessionStorage.setItem(STORAGE,JSON.stringify(state));}catch(e){}}
+function show(id){for(const x of ['intro','questionScreen','reviewScreen','doneScreen'])byId(x).hidden=x!==id;window.scrollTo(0,0);}
+function render(){
+ const q=BANK[state.step];byId('topic').textContent=q[0];
+ byId('count').textContent='Pregunta '+(state.step+1)+' de '+BANK.length;
+ byId('bar').value=state.step+1;byId('question').textContent=q[1];byId('choices').replaceChildren();
+ q[2].forEach((text,i)=>{
+  const label=document.createElement('label');label.className='choice';
+  const inp=document.createElement('input');inp.type='radio';inp.name='answer';inp.value=i;inp.checked=state.answers[state.step]===i;
+  label.append(inp,document.createTextNode(String.fromCharCode(65+i)+'. '+text));byId('choices').append(label);
+ });
+ byId('back').hidden=state.step===0;
+ byId('next').textContent=state.step===BANK.length-1?'Revisar respuestas':'Siguiente';
+ show('questionScreen');
+}
+function review(){
+ if(state.answers.some(x=>x===null)){state.step=state.answers.indexOf(null);return render();}
+ byId('review').replaceChildren();
+ BANK.forEach((q,i)=>{const li=document.createElement('li');li.textContent=q[1]+' — '+q[2][state.answers[i]];byId('review').append(li);});
+ byId('send').textContent=ENDPOINT?'Enviar respuestas y nota a QO':'Ver resultado (práctica)';
+ byId('sendStatus').textContent=ENDPOINT?'Confirma el envío para registrar la nota sobre 10 en QO.':'El receptor de QO aún no está publicado. En este momento se puede practicar, pero NO se guardan notas.';
+ show('reviewScreen');
+}
+byId('mode').textContent=ENDPOINT?'Las entregas se enviarán al archivo de calificaciones QO.':'Conexión con QO pendiente de implementación por la docente. Modo práctica, sin registro de notas.';
+byId('who').onsubmit=e=>{
+ e.preventDefault();const student={student_name:byId('name').value.trim(),student_code:byId('code').value.trim(),group:byId('group').value.trim()};
+ if(Object.values(student).some(x=>!x))return;
+ state={step:0,answers:Array(BANK.length).fill(null),student,id:crypto.randomUUID(),confirmed:false};save();render();
+};
+byId('questionForm').onsubmit=e=>{
+ e.preventDefault();const selected=byId('choices').querySelector('input:checked');
+ if(!selected){alert('Selecciona una respuesta.');return;}
+ state.answers[state.step]=Number(selected.value);
+ if(state.step===BANK.length-1){save();review();return;}
+ state.step++;save();render();
+};
+byId('back').onclick=()=>{const c=byId('choices').querySelector('input:checked');if(c)state.answers[state.step]=Number(c.value);state.step--;save();render();};
+byId('edit').onclick=()=>{state.step=0;render();};
+function receipt(){
+ return new Promise((resolve,reject)=>{
+  const cb='qoReceipt_'+crypto.randomUUID().replaceAll('-');const script=document.createElement('script');
+  let ended=false;
+  const finish=data=>{if(ended)return;ended=true;clearTimeout(timer);delete window[cb];script.remove();data?resolve(data):reject(Error('Sin confirmación de Apps Script'));};
+  const timer=setTimeout(()=>finish(),4500);window[cb]=finish;script.onerror=()=>finish();
+  const u=new URL(ENDPOINT);u.search=new URLSearchParams({action:'status',activity:ACTIVITY,id:state.id,callback:cb});script.src=u.href;document.head.append(script);
+ });
+}
+async function submit(){
+ const u=new URL(ENDPOINT);
+ if(u.protocol!=='https:'||u.hostname!=='script.google.com'||!u.pathname.endsWith('/exec'))throw Error('URL de Apps Script no válida');
+ await fetch(u.href,{method:'POST',mode:'no-cors',body:new URLSearchParams({payload:JSON.stringify({id:state.id,activity:ACTIVITY,...state.student,answers:state.answers,origin:location.href})})});
+ for(let i=0;i<5;i++){try{const data=await receipt();if(data.ok&&data.activity===ACTIVITY&&data.estado==='guardado'&&data.id===state.id)return true;}catch(e){}
+  await new Promise(resolve=>setTimeout(resolve,700));}
+ return false;
+}
+function done(){
+ const grade=state.answers.reduce((n,a,i)=>n+(a===BANK[i][3]?1:0),0);
+ byId('score').textContent=grade+' / '+BANK.length;
+ byId('receipt').textContent=state.confirmed?'Entrega confirmada y guardada en QO. ID: '+state.id:'Práctica finalizada. No se ha registrado una calificación en QO.';
+ byId('answers').replaceChildren();
+ BANK.forEach((q,i)=>{const li=document.createElement('li');li.textContent=(state.answers[i]===q[3]?'Acierto. ':'Revisar. ')+q[1]+' Respuesta esperada: '+q[2][q[3]]+'. '+q[4];byId('answers').append(li);});
+ show('doneScreen');
+}
+byId('send').onclick=async()=>{
+ if(!ENDPOINT){done();return;}
+ byId('send').disabled=true;byId('edit').disabled=true;byId('sendStatus').textContent='Enviando y verificando la entrega en QO…';
+ try{state.confirmed=await submit();if(!state.confirmed)throw Error('El receptor no confirmó la entrega');
+  save();done();
+ }catch(error){byId('sendStatus').textContent='No se pudo confirmar la entrega. '+error.message+'. Reintenta sin reiniciar el formulario.';
+  byId('send').disabled=false;byId('edit').disabled=false;}
+};
+byId('again').onclick=()=>{if(!confirm('¿Iniciar una nueva participación?'))return;sessionStorage.removeItem(STORAGE);state={step:0,answers:Array(BANK.length).fill(null),student:null,id:null,confirmed:false};show('intro');};
+if(state.student&&state.id){
+ if(state.answers.every(x=>x!==null)){state.confirmed?done():review();}else render();
+}else show('intro');
+</script></body></html>
