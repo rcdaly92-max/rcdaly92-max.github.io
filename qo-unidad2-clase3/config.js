@@ -1,3 +1,2 @@
-// URL /exec del receptor de QO para esta actividad.
-// Dejar en blanco hasta implementar y verificar la aplicación web Apps Script.
-window.QO_UNIDAD2_CLASE3_ENDPOINT = '';
+// Receptor QO - Unidad 2 Clase 3, publicado como Web App Apps Script.
+window.QO_UNIDAD2_CLASE3_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwVybTsWFFZQds49qEAs1hm8D_8vlTkE0kScuKgoRj3BYqOBAegT2HEn8QEaywgXzRuXg/exec';
