@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Química Orgánica · Unidad 2 Clase 3 · UTE</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#18344c;background:#ecf4f8;--navy:#103b68;--green:#087350;--line:#c9dbe4}
+*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:0 auto;padding:18px}
+header{background:linear-gradient(120deg,#0a3869,#125e8d);border-radius:18px;padding:26px 26px 24px;color:white;position:relative}
+.logo{display:inline-block;border:2px solid #b8f2d1;border-radius:50%;padding:10px 7px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:8px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12;margin:0 0 12px}
+header p{margin:0;color:#e3f0f9}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tag{border:1px solid #a8d5e5;border-radius:16px;padding:5px 12px;font-size:.85rem;color:#f1fcff}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;margin-top:16px;padding:clamp(17px,3.5vw,28px)}
+h2{margin:.1rem 0 .9rem;font-size:1.42rem}p,li{line-height:1.52}
+label:not(.choice){display:block;margin-top:13px;margin-bottom:5px;font-weight:680}
+input[type=text]{width:100%;font:inherit;border:1px solid #859fac;border-radius:8px;padding:11px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#067358;color:white;padding:12px 18px;margin:12px 8px 0 0;cursor:pointer}
+button.secondary{background:#e4eef3;color:#1a405a}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #ba7b08;outline-offset:3px}
+.choice{display:flex;align-items:flex-start;gap:12px;border:1px solid #abc3d0;border-radius:10px;padding:13px;margin:11px 0;font-weight:500;cursor:pointer}
+.choice:has(input:checked){background:#e8f7f0;border-color:#0b8156}
+.choice input{accent-color:#078454;margin-top:4px}
+.step{font-size:.82rem;font-weight:800;letter-spacing:1px;color:#006955;text-transform:uppercase}
+progress{width:100%;height:16px;accent-color:#0f8063;margin-bottom:14px}
+.note{border-left:4px solid #0b7764;background:#e9f5f4;padding:13px 16px;border-radius:6px}
+.warning{border-left-color:#b97b1c;background:#fff4dd}.feedback{margin:10px 0;padding:12px;border-bottom:1px solid #e5eef2}
+small,.muted{color:#527080}fieldset{border:0;padding:0;margin:0}legend{font-size:1.2rem;font-weight:700;padding-bottom:15px}
+.score{font-size:3.2rem;font-weight:850;color:var(--green);margin:8px 0}
+footer{text-align:center;color:#4f6677;font-size:.82rem;padding:22px}
+ol{padding-left:26px}ol li{margin:8px 0}
+[hidden]{display:none!important}
+</style>
+<script src="./config.js"></script></head><body><main>
+<header><span class="logo">UTE</span>
+<h1>Detectives de hidrocarburos</h1>
+<p>Química Orgánica · Unidad 2 · Clase 3 · Medicina Veterinaria</p>
+<div class="tags"><span class="tag">2 de repaso</span><span class="tag">4 de alquenos</span><span class="tag">4 de alquinos</span><span class="tag">10 puntos</span></div></header>
+<section id="intro"><span class="step">Actividad individual</span><h2>Identificación del estudiante</h2>
+<p>Resuelve los diez retos y revisa las respuestas antes de confirmar. Cada acierto vale un punto.</p>
+<p id="notice" class="note warning"></p>
+<form id="who"><label>Nombre y apellidos</label><input id="name" type="text" required maxlength="120" autocomplete="name">
+<label>Código del estudiante</label><input id="code" type="text" required maxlength="80" autocomplete="off">
+<label>Curso o paralelo</label><input id="group" type="text" required maxlength="80" autocomplete="off">
+<button type="submit">Empezar actividad</button></form></section>
+<section id="exercise" hidden><span id="topic" class="step"></span><h2 id="counter"></h2><progress id="track" max="10" value="1"></progress>
+<form id="answer"><fieldset><legend id="prompt"></legend><div id="options"></div></fieldset>
+<button id="back" class="secondary" type="button">Anterior</button><button id="next" type="submit">Continuar</button></form></section>
+<section id="check" hidden><span class="step">Última revisión</span><h2>Comprueba tus elecciones</h2>
+<ol id="selections"></ol><p id="sendstatus" class="note" role="status" aria-live="polite"></p>
+<button type="button" id="edit" class="secondary">Volver a las preguntas</button><button type="button" id="send">Finalizar actividad</button></section>
+<section id="final" hidden><span class="step">Finalizado</span><h2>Resultado de la actividad</h2><div class="score" id="grade"></div>
+<p class="note" id="receipt" role="status"></p>
+<details><summary><strong>Mostrar soluciones y explicaciones</strong></summary><ol id="solutions"></ol></details>
+<button id="download" class="secondary" type="button">Descargar constancia</button><button type="button" id="reset">Nueva participación</button></section>
+<footer>MSc. Daliannis Rodríguez Céspedes · Universidad UTE</footer>
+</main><script>
+'use strict';
+const ITEMS=[["Repaso · alcanos","En los alcanos de cadena abierta, ¿qué fórmula corresponde al butano?",["C₄H₆","C₄H₈","C₄H₁₀","C₄H₁₂"],2,"La fórmula de un alcano acíclico saturado es CnH(2n+2). Para n=4 se obtiene C₄H₁₀."],["Repaso · cicloalcanos","Un anillo saturado de cinco carbonos, sin sustituyentes, se llama…",["Ciclobutano","Ciclohexano","Cicloheptano","Ciclopentano"],3,"El prefijo pent- indica cinco átomos de carbono y ciclo- señala un anillo."],["Alquenos · estructura","¿Qué nombre corresponde a CH₃–CH=CH₂?",["Propano","Propino","Propeno","Buteno"],2,"Tres carbonos dan prop-; un doble enlace C=C se indica con el sufijo -eno."],["Alquenos · IUPAC","¿Qué nombre corresponde a CH₃–CH=CH–CH₃?",["But-1-eno","But-2-eno","But-1-ino","But-2-ino"],1,"El doble enlace está entre los carbonos 2 y 3 de una cadena de cuatro carbonos."],["Alquenos · isomería","¿Cuál de estas condiciones permite la isomería cis-trans alrededor de un doble enlace?",["Cada C del doble enlace posee dos grupos distintos","Un C del doble enlace posee dos grupos iguales","Cada C del doble enlace posee dos H idénticos","El doble enlace gira libremente alrededor del eje"],0,"Cada carbono del C=C debe portar dos sustituyentes diferentes; la rotación está restringida."],["Alquenos · aplicación","¿Qué proceso natural se menciona en clase como efecto del etileno en las frutas?",["Favorece la maduración de las frutas","Retrasa la maduración de las frutas","Bloquea la respiración de las frutas","Impide el envejecimiento de las frutas"],0,"El etileno es una hormona vegetal que participa en la maduración de numerosos frutos."],["Alquinos · fórmula","¿Cuál es la fórmula molecular del propino, con un único triple enlace?",["C₃H₈","C₃H₆","C₃H₄","C₃H₂"],2,"Un alquino acíclico con un triple enlace obedece CnH(2n−2); para n=3 resulta C₃H₄."],["Alquinos · IUPAC","¿Qué nombre corresponde a CH₃–C≡C–CH₃?",["But-1-ino","But-2-ino","But-1-eno","But-2-eno"],1,"La cadena tiene cuatro carbonos; el triple enlace comienza en el carbono 2."],["Alquinos · geometría","¿Cuál es la geometría local de los carbonos de un enlace triple C≡C?",["Lineal","Angular","Tetraédrica","Trigonal plana"],0,"El carbono del triple enlace tiene hibridación sp y geometría lineal, aproximadamente 180°."],["Alquinos · acidez","Entre estas familias, ¿cuál posee el enlace C–H más ácido en un compuesto simple?",["Alcano acíclico","Alqueno terminal","Alquino terminal","Cicloalcano simple"],2,"El H unido al carbono sp de un alquino terminal es más ácido que el H unido a carbonos sp² o sp³."]];
+const ACTIVITY='qo-unidad2-clase3';
+const ENDPOINT=String(window.QO_UNIDAD2_CLASE3_ENDPOINT||'').trim();
+const $=id=>document.getElementById(id);
+const STORE='qo-u2c3-attempt';
+let s={i:0,answers:Array(ITEMS.length).fill(null),id:null,student:null,confirmed:false};
+try{const t=JSON.parse(sessionStorage.getItem(STORE));if(t&&Array.isArray(t.answers)&&t.answers.length===ITEMS.length&&t.student)s=t;}catch{}
+function save(){try{sessionStorage.setItem(STORE,JSON.stringify(s));}catch{}}
+function show(name){for(const n of ['intro','exercise','check','final'])$(n).hidden=n!==name;window.scrollTo(0,0);}
+function render(){
+ const q=ITEMS[s.i];$('topic').textContent=q[0];$('counter').textContent='Pregunta '+(s.i+1)+' de '+ITEMS.length;
+ $('track').value=s.i+1;$('prompt').textContent=q[1];$('options').replaceChildren();
+ q[2].forEach((v,k)=>{const label=document.createElement('label');label.className='choice';
+ const r=document.createElement('input');r.type='radio';r.name='opt';r.value=k;r.checked=s.answers[s.i]===k;
+ label.append(r,document.createTextNode(''+String.fromCharCode(65+k)+'. '+v));$('options').append(label);});
+ $('back').hidden=s.i===0;$('next').textContent=s.i===ITEMS.length-1?'Revisar respuestas':'Siguiente';show('exercise');
+}
+function review(){
+ if(s.answers.some(v=>v===null)){s.i=s.answers.indexOf(null);return render();}
+ $('selections').replaceChildren();ITEMS.forEach((q,i)=>{const el=document.createElement('li');el.textContent=q[1]+' — '+q[2][s.answers[i]];$('selections').append(el);});
+ $('send').textContent=ENDPOINT?'Enviar resultados a QO':'Ver resultado (práctica)';
+ $('sendstatus').textContent=ENDPOINT?'Pulsa Enviar y espera la confirmación de QO.':'La recepción en QO aún no está activada: este intento será únicamente de práctica y no quedará guardado en Drive.';
+ show('check');
+}
+$('notice').textContent=ENDPOINT?'Al confirmar, tus respuestas y tu nota se enviarán al archivo privado QO.':'La conexión con QO está pendiente de activación por la docente. Esta página permite practicar, pero no registra notas hasta que se configure.';
+$('who').onsubmit=e=>{e.preventDefault();const student={name:$('name').value.trim(),code:$('code').value.trim(),group:$('group').value.trim()};
+ if(Object.values(student).some(v=>!v))return;
+ s={i:0,answers:Array(ITEMS.length).fill(null),id:crypto.randomUUID(),student,confirmed:false};save();render();};
+$('answer').onsubmit=e=>{e.preventDefault();const v=$('options').querySelector('input:checked');if(!v){alert('Seleccione una respuesta.');return;}
+ s.answers[s.i]=Number(v.value);if(s.i===ITEMS.length-1){save();review();return;}s.i++;save();render();};
+$('back').onclick=()=>{const v=$('options').querySelector('input:checked');if(v)s.answers[s.i]=Number(v.value);s.i--;save();render();};
+$('edit').onclick=()=>{s.i=0;render();};
+function receiptStatus(){
+ return new Promise((resolve,reject)=>{const cb='qoConfirm_'+crypto.randomUUID().replaceAll('-');const script=document.createElement('script');
+ let finished=false;const done=v=>{if(finished)return;finished=true;clearTimeout(timer);script.remove();delete window[cb];v?resolve(v):reject(Error('Sin confirmación del receptor'));};
+ const timer=setTimeout(()=>done(),4400);window[cb]=done;script.onerror=()=>done();
+ const u=new URL(ENDPOINT);u.search=new URLSearchParams({action:'status',activity:ACTIVITY,id:s.id,callback:cb});script.src=u.toString();document.head.append(script);});
+}
+async function submit(){
+ if(!ENDPOINT)return false;
+ const u=new URL(ENDPOINT);if(u.protocol!=='https:'||u.hostname!=='script.google.com'||!u.pathname.endsWith('/exec'))throw Error('El receptor no tiene una URL válida.');
+ const p={id:s.id,activity:ACTIVITY,student_name:s.student.name,student_code:s.student.code,group:s.student.group,answers:s.answers,origin:location.href};
+ await fetch(u,{method:'POST',mode:'no-cors',body:new URLSearchParams({payload:JSON.stringify(p)})});
+ for(let i=0;i<5;i++){try{const r=await receiptStatus();if(r.ok&&r.estado==='guardado'&&r.id===s.id&&r.activity===ACTIVITY)return true;}catch{}
+ await new Promise(ok=>setTimeout(ok,750));}return false;
+}
+function result(){
+ const grade=s.answers.reduce((n,v,i)=>n+(v===ITEMS[i][3]?1:0),0);
+ $('grade').textContent=grade+' / '+ITEMS.length;
+ $('receipt').textContent=s.confirmed?'Entrega verificada en el archivo QO. Identificador: '+s.id:'Práctica finalizada: ninguna calificación se ha registrado en QO.';
+ $('solutions').replaceChildren();
+ ITEMS.forEach((q,i)=>{const el=document.createElement('li');el.className='feedback';el.textContent=(s.answers[i]===q[3]?'Acierto. ':'Revisar. ')+q[1]+' Respuesta: '+q[2][q[3]]+'. '+q[4];$('solutions').append(el);});
+ show('final');
+}
+$('send').onclick=async()=>{if(!ENDPOINT){result();return;}
+ $('send').disabled=true;$('edit').disabled=true;$('sendstatus').textContent='Enviando y verificando el registro en QO…';
+ try{s.confirmed=await submit();if(!s.confirmed)throw Error('El sistema no confirmó la recepción.');save();result();}
+ catch(err){$('sendstatus').textContent='Entrega no confirmada: '+err.message+' Vuelva a pulsar Enviar sin reiniciar el intento.';$('send').disabled=false;$('edit').disabled=false;}};
+$('download').onclick=()=>{const p={actividad:ACTIVITY,estudiante:s.student,identificador:s.id,confirmado:s.confirmed,nota:s.answers.filter((v,i)=>v===ITEMS[i][3]).length,respuestas:ITEMS.map((q,i)=>({pregunta:q[1],respuesta:q[2][s.answers[i]]}))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Constancia_QO_U2_Clase3_'+s.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('reset').onclick=()=>{if(!confirm('¿Iniciar otra participación?'))return;sessionStorage.removeItem(STORE);s={i:0,answers:Array(ITEMS.length).fill(null),id:null,student:null,confirmed:false};show('intro');};
+if(s.student&&s.id){if(s.answers.every(x=>x!==null))s.confirmed?result():review();else render();}else show('intro');
+</script></body></html>
