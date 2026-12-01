@@ -73,6 +73,8 @@ function render(){
  $('back').hidden=s.i===0;$('next').textContent=s.i===ITEMS.length-1?'Revisar respuestas':'Siguiente';show('exercise');
 }
 function review(){
+ $('send').disabled=false;
+ $('edit').disabled=Boolean(s.sent);
  if(s.answers.some(v=>v===null)){s.i=s.answers.indexOf(null);return render();}
  $('selections').replaceChildren();ITEMS.forEach((q,i)=>{const el=document.createElement('li');el.textContent=q[1]+' — '+q[2][s.answers[i]];$('selections').append(el);});
  $('send').textContent=ENDPOINT?'Enviar resultados a QO':'Ver resultado (práctica)';
@@ -86,9 +88,9 @@ $('who').onsubmit=e=>{e.preventDefault();const student={name:$('name').value.tri
 $('answer').onsubmit=e=>{e.preventDefault();const v=$('options').querySelector('input:checked');if(!v){alert('Seleccione una respuesta.');return;}
  s.answers[s.i]=Number(v.value);if(s.i===ITEMS.length-1){save();review();return;}s.i++;save();render();};
 $('back').onclick=()=>{const v=$('options').querySelector('input:checked');if(v)s.answers[s.i]=Number(v.value);s.i--;save();render();};
-$('edit').onclick=()=>{s.i=0;render();};
+$('edit').onclick=()=>{if(!s.sent){s.i=0;render();}};
 function receiptStatus(){
- return new Promise((resolve,reject)=>{const cb='qoConfirm_'+crypto.randomUUID().replaceAll('-');const script=document.createElement('script');
+ return new Promise((resolve,reject)=>{const cb='qoConfirm_'+crypto.randomUUID().replaceAll('-','');const script=document.createElement('script');
  let finished=false;const done=v=>{if(finished)return;finished=true;clearTimeout(timer);script.remove();delete window[cb];v?resolve(v):reject(Error('Sin confirmación del receptor'));};
  const timer=setTimeout(()=>done(),4400);window[cb]=done;script.onerror=()=>done();
  const u=new URL(ENDPOINT);u.search=new URLSearchParams({action:'status',activity:ACTIVITY,id:s.id,callback:cb});script.src=u.toString();document.head.append(script);});
@@ -111,8 +113,9 @@ function result(){
 }
 $('send').onclick=async()=>{if(!ENDPOINT){result();return;}
  $('send').disabled=true;$('edit').disabled=true;$('sendstatus').textContent='Enviando y verificando el registro en QO…';
+ s.sent=true;save();
  try{s.confirmed=await submit();if(!s.confirmed)throw Error('El sistema no confirmó la recepción.');save();result();}
- catch(err){$('sendstatus').textContent='Entrega no confirmada: '+err.message+' Vuelva a pulsar Enviar sin reiniciar el intento.';$('send').disabled=false;$('edit').disabled=false;}};
+ catch(err){$('sendstatus').textContent='Entrega no confirmada: '+err.message+' Vuelva a pulsar Enviar sin reiniciar el intento.';$('send').disabled=false;}};
 $('download').onclick=()=>{const p={actividad:ACTIVITY,estudiante:s.student,identificador:s.id,confirmado:s.confirmed,nota:s.answers.filter((v,i)=>v===ITEMS[i][3]).length,respuestas:ITEMS.map((q,i)=>({pregunta:q[1],respuesta:q[2][s.answers[i]]}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Constancia_QO_U2_Clase3_'+s.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('reset').onclick=()=>{if(!confirm('¿Iniciar otra participación?'))return;sessionStorage.removeItem(STORE);s={i:0,answers:Array(ITEMS.length).fill(null),id:null,student:null,confirmed:false};show('intro');};
